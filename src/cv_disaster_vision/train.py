@@ -61,8 +61,9 @@ class CheckpointSaver:
         self,
         model: nn.Module,
         optimizer: optim.Optimizer,
+        scheduler: optim.lr_scheduler.LRScheduler,
         epoch: int,
-        val_acc: float,
+        val_f1: float,
         is_best: bool = False,
     ) -> None:
         raw_model = getattr(model, "_orig_mod", model)
@@ -70,17 +71,18 @@ class CheckpointSaver:
             "epoch": epoch,
             "model_state_dict": raw_model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
-            "val_acc": val_acc,
+            "scheduler_state_dict": scheduler.state_dict(),
+            "val_f1": val_f1,
         }
-        epoch_path = self.save_dir / f"epoch_{epoch:03d}_acc_{val_acc:.2f}.pt"
+        epoch_path = self.save_dir / f"epoch_{epoch:03d}_f1_{val_f1:.4f}.pt"
         torch.save(state, epoch_path)
 
         if is_best:
             torch.save(state, self.save_dir / "best_model.pt")
 
         checkpoints = sorted(
-            self.save_dir.glob("epoch_*.pt"),
-            key=lambda p: float(p.stem.split("_acc_")[1]),
+            self.save_dir.glob("epoch_*_f1_*.pt"),
+            key=lambda p: float(p.stem.split("_f1_")[1]),
             reverse=True,
         )
         for ckpt in checkpoints[self.max_to_keep :]:
@@ -152,7 +154,7 @@ def build_model(num_classes: int, config: TrainingConfig) -> nn.Module:
 
 def load_the_normalization_weights(path):
     weight_map = {}
-    with open(WEIGHTS_PATH, "r") as f:
+    with open(path, "r") as f:
         for row in csv.DictReader(f):
             weight_map[row["class"]] = float(row["weight"])
 
@@ -192,11 +194,13 @@ def train(config: TrainingConfig) -> TrainingResult:
     )
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config.epochs, eta_min=1e-6)
 
-    start_epoch = 0
+    start_epoch = 1
     if config.resume:
         checkpoint = torch.load(config.resume, weights_only=True, map_location=device)
         model.load_state_dict(checkpoint["model_state_dict"])
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        if "scheduler_state_dict" in checkpoint:
+            scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
         start_epoch = checkpoint["epoch"] + 1
 
     if config.compile_model:
@@ -221,10 +225,10 @@ def train(config: TrainingConfig) -> TrainingResult:
         val = validate(model, val_loader, criterion, device, len(classes))
 
         is_best = stopper.step(val.f1_macro)
-        saver.save(model, optimizer, epoch, val.accuracy, is_best)
+        scheduler.step()
+        saver.save(model, optimizer, scheduler, epoch, val.f1_macro, is_best)
         if is_best:
             best_val, best_epoch = val, epoch
-        scheduler.step()
 
         print(
             f"Epoch {epoch:03d}/{config.epochs:03d} "

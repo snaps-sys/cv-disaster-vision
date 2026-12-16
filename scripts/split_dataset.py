@@ -13,6 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "row"
 DIST = ROOT / "data" / "splits"
+WEIGHTS_PATH = ROOT / "data"/ "photos_weights.csv"
 SEED = 42
 
 CLASSES = {
@@ -83,13 +84,12 @@ def write_the_files(set: str ):
     return total
 
 def export_weights_in_csv(total: int):
-    with open('data/photos_weights.csv', 'w', newline='') as csvfile:
+    with open(WEIGHTS_PATH, 'w', newline='') as csvfile:
         spamwriter = csv.writer(csvfile)
         spamwriter.writerow(['class', 'weight'])
         for c, p in photos_per_class.items():
-            weight = len(p) / total * len(CLASSES)
+            weight = total / (len(CLASSES) * len(p))
             spamwriter.writerow([c,weight])
-
 
 
 def main(): 

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import torch
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, Subset, random_split
 from torchvision import transforms
 from torchvision.datasets import ImageFolder
 
@@ -45,21 +45,26 @@ def get_data_loaders(
     std: list[float],
 ) -> tuple[DataLoader, DataLoader, DataLoader, list[str]]:
     """"load the data in sequence (train, validate, test)"""
-    train_and_validation_set = ImageFolder(
+    train_set = ImageFolder(
         root=data_dir / "train", transform=get_transforms(mean, std, True)
+    )
+
+    validation_set = ImageFolder(
+        root=data_dir / "train", transform=get_transforms(mean, std, False)
     )
 
     test_set = ImageFolder(
         root=data_dir / "test", transform=get_transforms(mean, std, False)
     )
 
-    train_size = int((1.0 - val_split) * len(train_and_validation_set))
-    val_size = len(train_and_validation_set) - train_size
+    train_size = int((1.0 - val_split) * len(train_set))
+    val_size = len(train_set) - train_size
     train_subset, val_subset = random_split(
-        train_and_validation_set,
+        train_set,
         [train_size, val_size],
         generator=torch.Generator().manual_seed(seed),
     )
+    val_subset = Subset(validation_set, val_subset.indices)
 
     train_loader = DataLoader(
         train_subset,
@@ -87,5 +92,5 @@ def get_data_loaders(
         persistent_workers=num_workers > 0,
     )
 
-    classes = train_and_validation_set.classes
+    classes = train_set.classes
     return train_loader, val_loader, test_loader, classes
