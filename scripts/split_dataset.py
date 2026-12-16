@@ -1,7 +1,9 @@
 """
-Split the pictures into data/splits/ train, validate, test
-check all classes is exists, delete the DIST folder if exists, split it into (train 70%, validate 15%, test 15%) into DIST path.
+Split the pictures into data/splits/ train, test
+check all classes is exists, delete the DIST folder if exists, split it into (train and validation 80%, 20% test) into DIST path.
 """
+
+
 import csv
 import random
 import shutil
@@ -11,7 +13,7 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data" / "row"
+SOURCE = ROOT / "data" / "raw"
 DIST = ROOT / "data" / "splits"
 WEIGHTS_PATH = ROOT / "data"/ "photos_weights.csv"
 SEED = 42
@@ -27,7 +29,6 @@ SPLIT_RATE = {
 }
 
 
-SUFFIX = ".jpg"
 photos_per_class = {
     "disaster": [],
     "non-disaster": [],
@@ -61,13 +62,6 @@ def split_chunk_index(list: list, rat:dict):
 
     return int(training_index)
 
-# split
-#      |_train
-#            |_disaster
-#            |_non-disaster ...
-#      |_test
-#               |_disaster
-#               |_non-disaster
 
 def write_the_files(set: str ):
     total = 0
@@ -93,7 +87,7 @@ def export_weights_in_csv(total: int):
 
 
 def main(): 
-    # make sure the classes exist in data/row
+    # make sure the classes exist in data/raw
     child = [d.name for d in SOURCE.iterdir()]
     for val in CLASSES.values():
         if val not in child:
@@ -120,31 +114,6 @@ def main():
         rnd.shuffle(l)
 
     total = 0
-
-    # split the data into chunks .
-    
-    # for c, photos in photos_per_class.items():
-    #     train_last_index, test_last_index = split_chunk_index(photos, SPLIT_RATE)
-    #     training_set = photos[:train_last_index]
-    #     testing_set = photos[train_last_index:test_last_index]
-    #     validate_set = photos[test_last_index:]
-
-    #     total += len(photos)
-
-    #     dirpath_train = (DIST / c / "train")
-    #     dirpath_train.mkdir(parents=True) 
-    #     for fname in training_set:
-    #         shutil.copy(SOURCE / c/ fname, dirpath_train)
-
-    #     dirpath_test = (DIST / c / "test")
-    #     dirpath_test.mkdir(parents=True)
-    #     for fname in testing_set:
-    #         shutil.copy(SOURCE / c/ fname, dirpath_test)
-        
-    #     dirpath_validate = (DIST / c / "validate")
-    #     dirpath_validate.mkdir(parents=True)
-    #     for fname in validate_set:
-    #         shutil.copy(SOURCE / c/ fname, dirpath_validate)
 
     for s in SPLIT_RATE:
         total += write_the_files(s)

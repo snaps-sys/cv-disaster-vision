@@ -43,7 +43,7 @@ def main() -> None:
         IMAGENET_STD,
     )
 
-    model = build_model(len(classes), config).to(device)
+    model = build_model(len(classes), config.model_name).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
 
     metrics = validate(model, test_loader, nn.CrossEntropyLoss(), device, len(classes))

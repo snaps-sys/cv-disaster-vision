@@ -10,6 +10,4 @@ def test_transforms_produce_fixed_size_tensor():
     for augment in (False, True):
         tensor = get_transforms(IMAGENET_MEAN, IMAGENET_STD, augment=augment)(image)
         assert tensor.shape == (3, 224, 224)
-    for augment in (False, True):
-        tensor = get_transforms(IMAGENET_MEAN, IMAGENET_STD, augment=augment)(image)
-        assert tensor.shape == (3, 224, 224)
+    

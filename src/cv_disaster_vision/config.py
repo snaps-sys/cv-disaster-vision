@@ -23,7 +23,6 @@ class TrainingConfig:
     max_keep_checkpoints: int = 3
     compile_model: bool = False
     amp: bool = True
-    log_dir: str = "runs/disaster"
     save_dir: str = "checkpoints"
     resume: str | None = None
     model_name: str = "mobilenet_v3_large"
@@ -36,3 +35,4 @@ class InferenceConfig:
     classes: list[str] = field(default_factory=lambda: list(CLASSES))
     batch_size: int = 32
     compile_model: bool = True
+    model_name: str = "mobilenet_v3_large"

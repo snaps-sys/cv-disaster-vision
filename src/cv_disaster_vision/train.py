@@ -145,7 +145,9 @@ def train_one_epoch(
     return epoch_loss, epoch_acc
 
 
-def build_model(num_classes: int, config: TrainingConfig) -> nn.Module:
+def build_model(num_classes: int, model_name: str) -> nn.Module:
+    if model_name != "mobilenet_v3_large":
+        raise ValueError(f"unknown model: {model_name}")
     weights = models.MobileNet_V3_Large_Weights.DEFAULT
     model = models.mobilenet_v3_large(weights=weights)
     last_layer = model.classifier[-1]
@@ -186,7 +188,7 @@ def train(config: TrainingConfig) -> TrainingResult:
         IMAGENET_STD,
     )
 
-    model = build_model(len(classes), config).to(device)
+    model = build_model(len(classes), config.model_name).to(device)
     class_weights = torch.tensor(load_the_normalization_weights(WEIGHTS_PATH), dtype=torch.float32, device=device)
     criterion = nn.CrossEntropyLoss(weight=class_weights)
     optimizer = optim.AdamW(
