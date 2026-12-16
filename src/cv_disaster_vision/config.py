@@ -1,10 +1,12 @@
 import pathlib
 from dataclasses import dataclass, field
 
-DATA_PATH = pathlib.Path(__file__).resolve().parents[2] / "data" / "splits"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+WEIGHTS_PATH = ROOT / "data" / "photos_weights.csv"
+DATA_PATH= ROOT/  "data" / "splits"
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
-CLASSES = ["collapsed_structure", "fires", "flood", "normal"]
+CLASSES = ["disaster", "non-disaster"]
 
 
 @dataclass
@@ -29,7 +31,7 @@ class TrainingConfig:
 
 @dataclass
 class InferenceConfig:
-    model_path: str = "best_model.pth"
+    model_path: str = "checkpoints/best_model.pt"
     image_path: str = ""
     classes: list[str] = field(default_factory=lambda: list(CLASSES))
     batch_size: int = 32
