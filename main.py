@@ -16,10 +16,10 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = build_model(len(config.classes), config.model_name).to(device)
-    if config.compile_model:
-        model = torch.compile(model)
     checkpoint = torch.load(config.model_path, map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["model_state_dict"])
+    if config.compile_model:
+        model = torch.compile(model)
 
     label, confidence = classify_image(model, config.image_path, config.classes, device)
     print(f"{label}: {confidence:.2%}")
