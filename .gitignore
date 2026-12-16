@@ -2,4 +2,7 @@ data/
 __pycache__/
 *.py[cod]
 PLANING.md
+checkpoints/
+dommy_test/
+
 
