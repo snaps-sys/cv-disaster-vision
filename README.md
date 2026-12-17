@@ -26,3 +26,13 @@ to run the training loop use `uv run train`
 to run the evaluation use `uv run evaluate`
 
 if you need to test an image classifier use `uv run main.py "<image_path>"`
+
+### run the model cut point profile
+
+to run the profile cutter use `uv run profile`
+you can use flags `--warmups, --runs, --output`
+to change the warmups number and runs number, and output Path
+
+### cut.csv file headers
+
+k,t_first_ms,t_second_ms,t_total_ms,d_bytes

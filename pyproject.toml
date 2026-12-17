@@ -42,3 +42,4 @@ testpaths = [
 [project.scripts]
 train = "cv_disaster_vision.train:main"
 evaluate = "cv_disaster_vision.evaluation:main"
+profile = "cv_disaster_vision.profile_cuter:main"
