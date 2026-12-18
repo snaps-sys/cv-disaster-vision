@@ -1,6 +1,6 @@
 # cv-disaster-vision
 
-role: binary classification (disaster, non-disaster) *after discussion*
+role: binary classification (disaster = 0, non-disaster = 1) *after discussion*
 
 charter: <https://github.com/Penguins-dev/agenda/tree/main/docs/charter>
 rules: GOVERNANCE.md G-01 through G-21
@@ -36,3 +36,5 @@ to change the warmups number and runs number, and output Path
 ### cut.csv file headers
 
 k,t_first_ms,t_second_ms,t_total_ms,d_bytes
+
+### 
